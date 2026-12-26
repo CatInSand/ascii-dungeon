@@ -1,0 +1,142 @@
+#include "Room.h"
+
+#include "Player.h"
+
+game::Room::Room(const RoomData& roomData)
+{
+	LoadRoomData(roomData);
+}
+
+void game::Room::LoadRoomData(const RoomData& roomData)
+{
+	std::vector<int> roomIndices{ roomData.roomIndices };
+	std::reverse(roomIndices.begin(), roomIndices.end());
+
+	int index{ 0 };
+	for (auto& pTile : m_Grid)
+	{
+		pTile = TileFromChar(roomData.grid[index], index, roomIndices);
+		++index;
+	}
+}
+
+std::unique_ptr<game::BaseTile> game::Room::TileFromChar(char tileCode, int index, std::vector<int>& roomIndices)
+{
+	switch (tileCode)
+	{
+	case '_':
+		return std::make_unique<GroundTile>();
+	case ' ':
+		return std::make_unique<VoidTile>();
+	case '^':
+		return std::make_unique<SpikeTile>();
+	case 'W':
+		return std::make_unique<WallTile>();
+	case 'S':
+		m_pPlayer = std::make_unique<Player>(this, Coord{ index }, roomIndices.back());
+		roomIndices.pop_back();
+		return std::make_unique<GroundTile>();
+	case 'E':
+		m_Objects.push_back(std::make_unique<Exit>(this, Coord{ index }, ));
+		return std::make_unique<GroundTile>();
+	default:
+		return nullptr;
+	}
+}
+
+void game::Room::Update(float elapsedTime)
+{
+	for (auto& pTile : m_Grid)
+	{
+		pTile->Update(elapsedTime);
+	}
+
+	for (auto& pObject : m_Objects)
+	{
+		pObject->Update(elapsedTime);
+	}
+
+	m_pPlayer->Update(elapsedTime);
+}
+void game::Room::Render()
+{
+	for (int y{ 0 }; y < ROOM_HEIGHT; ++y)
+	{
+		for (int x{ 0 }; x < ROOM_WIDTH; ++x)
+		{
+			Output::SetCell(x, y, m_Grid[x + y * ROOM_WIDTH]->Symbol());
+		}
+	}
+
+	for (auto& pObject : m_Objects)
+	{
+		pObject->Render();
+	}
+
+	m_pPlayer->Render();
+}
+
+bool game::Room::MoveObject(Object* pObject, int dx, int dy)
+{
+	Coord newPos{ pObject->Position().x + dx, pObject->Position().y + dy };
+
+	if (IsWall(newPos))
+		return false;
+
+	for (auto& pListObject : m_Objects)
+	{
+		if (pListObject->Position() == newPos)
+		{
+			if (pListObject->Pushable())
+			{
+				if (!MoveObject(pListObject, dx, dy))
+				{
+					return false;
+				}
+			}
+		}
+	}
+
+	pObject->SetPosition(newPos);
+	return true;
+}
+void game::Room::ExitTriggered(int roomIndex)
+{
+	m_ReachedEnd = true;
+	m_NextRoomIndex = roomIndex;
+}
+
+bool game::Room::IsWall(const Coord& coord)
+{
+	if (!InBounds(coord))
+		return true;
+
+	return m_Grid[coord.index()]->Wall();
+}
+bool game::Room::IsHazard(const Coord& coord)
+{
+	if (!InBounds(coord))
+		return false;
+
+	return m_Grid[coord.index()]->Hazard();
+}
+
+bool game::Room::PlayerDied() const
+{
+	return m_pPlayer->Dead();
+}
+bool game::Room::ReachedEnd() const
+{
+	return m_ReachedEnd;
+}
+int game::Room::NextRoomIndex() const
+{
+	return m_NextRoomIndex;
+}
+
+
+// static functions
+bool game::Room::InBounds(const Coord& coord)
+{
+	return coord.x > 0 && coord.x < ROOM_WIDTH && coord.y >= 0 && coord.y < ROOM_HEIGHT;
+}
