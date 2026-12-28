@@ -1,67 +1,67 @@
-#ifndef GAME_TILE_H
-#define GAME_TILE_H
+#ifndef GAME_BASE_TILE_H
+#define GAME_BASE_TILE_H
 
-#include "BaseTile.h"
+#include <cstdint>
+#include <unordered_map>
+
+#include "Object.h"
 
 namespace game
 {
-	class GroundTile final : public BaseTile
+	class Tile
 	{
 	public:
-		GroundTile()
-			: BaseTile(false, false, '_')
-		{}
-		virtual ~GroundTile() = default;
-	};
-	
-	class WallTile final : public BaseTile
-	{
-	public:
-		WallTile()
-			: BaseTile(true, false, 'W')
-		{}
-		virtual ~WallTile() = default;
-	};
-
-	class VoidTile final : public BaseTile
-	{
-	public:
-		VoidTile()
-			: BaseTile(false, true, ' ')
-		{}
-		virtual ~VoidTile() = default;
-	};
-
-	class SpikeTile final : public BaseTile
-	{
-	public:
-		SpikeTile()
-			: BaseTile(false, false, '-')
-		{}
-		virtual ~SpikeTile() = default;
-
-		virtual void Update(float elapsedTime) override
+		enum class Property : uint8_t
 		{
-			m_SwapTimer += elapsedTime;
-			if(m_SwapTimer >= m_SwapDuration)
+			None = 0,
+			Ground,
+			Wall,
+			Spike,
+			Void,
+			Pit
+		};
+
+		Tile(Property property)
+			: m_Property{ property }
+		{}
+		virtual ~Tile() = default;
+		
+		virtual void Update(float /*elapsedTime*/)
+		{}
+		virtual void OnEnter(Object* pObject)
+		{
+			switch (pObject->GetType())
 			{
-				m_SwapTimer = 0.f;
-				SwapActive();
+			case Object::Type::Player:
+				if (m_Property == Property::Spike || m_Property == Property::Void || m_Property == Property::Pit)
+				{
+					pObject->Destroy();
+				}
+				break;
+			case Object::Type::Rock:
+				if (m_Property == Property::Void)
+				{
+					pObject->Destroy();
+				}
+				else if (m_Property == Property::Pit)
+				{
+					pObject->Destroy();
+					m_Property = Property::Ground;
+				}
+				break;
+			default:
+				break;
 			}
 		}
-
-		void SwapActive()
+		
+		Property GetProperty() const
 		{
-			m_Hazard = !m_Hazard;
-			m_Symbol = m_Hazard ? '^' : '-';
+			return m_Property;
 		}
-
-	private:
-		static float m_SwapDuration;
-		float m_SwapTimer{ 0.f };
+		
+	protected:
+		Property m_Property;
 	};
-
-	float SpikeTile::m_SwapDuration{ 2.f };
 }
 
 #endif

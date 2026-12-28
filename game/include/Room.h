@@ -8,7 +8,7 @@
 
 #include "Settings.h"
 
-#include "Tile.h"
+#include "TileTypes.h"
 #include "Output.h"
 #include "Coord.h"
 #include "Object.h"
