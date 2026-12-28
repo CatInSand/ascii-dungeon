@@ -11,7 +11,7 @@ namespace game
 	{
 	public:
 		Player(Room*& pCurrentRoom, const Coord& position)
-			: Object(pCurrentRoom, position, 'P', false)
+			: Object(pCurrentRoom, position, Type::Player)
 		{}
 		virtual ~Player() = default;
 
@@ -30,25 +30,7 @@ namespace game
 				Move(-1, 0);
 			if(right)
 				Move(1, 0);
-			
-			if(m_pCurrentRoom->IsHazard({ m_Position.x, m_Position.y }))
-				Die();
-			
-			m_pCurrentRoom->Enter({ m_Position.x, m_Position.y });
 		}
-		
-		bool Dead() const
-		{
-			return m_Dead;
-		}
-		
-	private:
-		void Die()
-		{
-			m_Dead = true;
-		}
-		
-		bool m_Dead{ false };
 	};
 }
 

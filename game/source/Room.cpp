@@ -1,6 +1,9 @@
 #include "Room.h"
 
 #include "Player.h"
+#include "Exit.h"
+
+#include "Symbols.h"
 
 game::Room::Room(const RoomData& roomData)
 {
@@ -20,25 +23,25 @@ void game::Room::LoadRoomData(const RoomData& roomData)
 	}
 }
 
-std::unique_ptr<game::BaseTile> game::Room::TileFromChar(char tileCode, int index, std::vector<int>& roomIndices)
+std::unique_ptr<game::Tile> game::Room::TileFromChar(char tileCode, int index, std::vector<int>& roomIndices)
 {
 	switch (tileCode)
 	{
 	case '_':
-		return std::make_unique<GroundTile>();
+		return std::make_unique<Tile>(Tile::Property::Ground);
 	case ' ':
-		return std::make_unique<VoidTile>();
+		return std::make_unique<Tile>(Tile::Property::Void);
 	case '^':
 		return std::make_unique<SpikeTile>();
 	case 'W':
-		return std::make_unique<WallTile>();
+		return std::make_unique<Tile>(Tile::Property::Wall);
 	case 'S':
-		m_pPlayer = std::make_unique<Player>(this, Coord{ index }, roomIndices.back());
-		roomIndices.pop_back();
-		return std::make_unique<GroundTile>();
+		m_pPlayer = std::make_unique<Player>(this, Coord{ index });
+		return std::make_unique<Tile>(Tile::Property::Ground);
 	case 'E':
-		m_Objects.push_back(std::make_unique<Exit>(this, Coord{ index }, ));
-		return std::make_unique<GroundTile>();
+		m_Objects.push_back(std::make_unique<Exit>(this, Coord{ index }, roomIndices.back()));
+		roomIndices.pop_back();
+		return std::make_unique<Tile>(Tile::Property::Ground);
 	default:
 		return nullptr;
 	}
@@ -55,6 +58,11 @@ void game::Room::Update(float elapsedTime)
 	{
 		pObject->Update(elapsedTime);
 	}
+	
+	m_Objects.erase(std::remove_if(m_Objects.begin(), m_Objects.end(),
+			[](std::unique_ptr<Object>& pObject) { return pObject->Destroyed(); }),
+		m_Objects.end()
+	);
 
 	m_pPlayer->Update(elapsedTime);
 }
@@ -64,16 +72,16 @@ void game::Room::Render()
 	{
 		for (int x{ 0 }; x < ROOM_WIDTH; ++x)
 		{
-			Output::SetCell(x, y, m_Grid[x + y * ROOM_WIDTH]->Symbol());
+			Output::SetCell(x, y, TILE_SYMBOLS[m_Grid[Coord{ x, y }.index()]->GetProperty()]);
 		}
 	}
 
 	for (auto& pObject : m_Objects)
 	{
-		pObject->Render();
+		Output::SetCell(pObject->Position().x, pObject->Position().y, OBJECT_SYMBOLS[pObject->GetType()]);
 	}
 
-	m_pPlayer->Render();
+	Output::SetCell(m_pPlayer->Position().x, m_pPlayer->Position().y, OBJECT_SYMBOLS[m_pPlayer->GetType()]);
 }
 
 bool game::Room::MoveObject(Object* pObject, int dx, int dy)
@@ -87,7 +95,7 @@ bool game::Room::MoveObject(Object* pObject, int dx, int dy)
 	{
 		if (pListObject->Position() == newPos)
 		{
-			if (pListObject->Pushable())
+			if (pListObject->GetType() == Object::Type::Rock)
 			{
 				if (!MoveObject(pListObject, dx, dy))
 				{
@@ -98,9 +106,11 @@ bool game::Room::MoveObject(Object* pObject, int dx, int dy)
 	}
 
 	pObject->SetPosition(newPos);
+	m_Grid[newPos.index()]->OnEnter(pObject);
+
 	return true;
 }
-void game::Room::ExitTriggered(int roomIndex)
+void game::Room::TriggerExit(int roomIndex)
 {
 	m_ReachedEnd = true;
 	m_NextRoomIndex = roomIndex;
@@ -111,19 +121,21 @@ bool game::Room::IsWall(const Coord& coord)
 	if (!InBounds(coord))
 		return true;
 
-	return m_Grid[coord.index()]->Wall();
+	return m_Grid[coord.index()]->GetProperty() == Tile::Property::Wall;
 }
 bool game::Room::IsHazard(const Coord& coord)
 {
 	if (!InBounds(coord))
 		return false;
 
-	return m_Grid[coord.index()]->Hazard();
+	Tile::Property tileProperty{ m_Grid[coord.index()]->GetProperty() };
+
+	return tileProperty == Tile::Property::Spike || tileProperty == Tile::Property::Void || tileProperty == Tile::Property::Pit;
 }
 
 bool game::Room::PlayerDied() const
 {
-	return m_pPlayer->Dead();
+	return m_pPlayer->Destroyed();
 }
 bool game::Room::ReachedEnd() const
 {

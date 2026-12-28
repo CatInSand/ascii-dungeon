@@ -17,8 +17,8 @@ namespace game
 {
 	struct RoomData
 	{
-		std::array<char, WINDOW_WIDTH * WINDOW_HEIGHT> grid;
 		int index;
+		std::array<char, WINDOW_WIDTH * WINDOW_HEIGHT> grid;
 		std::vector<int> roomIndices;
 	};
 	
@@ -30,13 +30,13 @@ namespace game
 		
 		void LoadRoomData(const RoomData& roomData);
 		
-		std::unique_ptr<BaseTile> TileFromChar(char tileCode, int index, std::vector<int>& roomIndices);
+		std::unique_ptr<Tile> TileFromChar(char tileCode, int index, std::vector<int>& roomIndices);
 		
 		void Update(float elapsedTime);
 		void Render();
 
 		bool MoveObject(Object* pObject, int dx, int dy);
-		void ExitTriggered(int roomIndex);
+		void TriggerExit(int roomIndex);
 		
 		bool IsWall(const Coord& coord);
 		bool IsHazard(const Coord& coord);
@@ -50,8 +50,7 @@ namespace game
 	private:
 		static bool InBounds(const Coord& coord);
 		
-		std::array<std::unique_ptr<BaseTile>, WINDOW_WIDTH * WINDOW_HEIGHT> m_Grid{};
-		std::vector<Coord> m_EndPosList{};
+		std::array<std::unique_ptr<Tile>, WINDOW_WIDTH * WINDOW_HEIGHT> m_Grid{};
 		std::vector<std::unique_ptr<Object>> m_Objects{};
 		std::unique_ptr<Player> m_pPlayer{};
 		

@@ -12,16 +12,16 @@ namespace game
 	{
 	public:
 		Exit(Room*& pCurrentRoom, const Coord& position, int index)
-			: Object(pCurrentRoom, position, 'E', false)
+			: Object(pCurrentRoom, position, Type::Exit)
 			, m_Index{ index }
 		{}
 		virtual ~Exit() = default;
 
 		virtual void OnOverlap(Object* pOther) override
 		{
-			if (IsClass<Object, Player>(pOther))
+			if (pOther->m_Type == Type::Player)
 			{
-				m_pCurrentRoom->ExitTriggered(m_Index);
+				m_pCurrentRoom->TriggerExit(m_Index);
 			}
 		}
 

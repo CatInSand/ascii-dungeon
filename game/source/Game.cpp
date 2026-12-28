@@ -12,6 +12,7 @@ bool win{ false };
 std::vector<game::Room> rooms{};
 
 game::RoomData roomData{
+	0,
 	{ 
 	' ',' ',' ',' ',' ',' ',' ','E',' ',' ',' ',' ',' ',' ',' ',' ',
 	' ',' ',' ',' ',' ',' ',' ','_',' ',' ',' ',' ',' ',' ',' ',' ',
@@ -23,7 +24,6 @@ game::RoomData roomData{
 	' ',' ',' ',' ',' ',' ',' ','_',' ',' ',' ',' ',' ',' ',' ',' ',
 	' ',' ',' ',' ',' ',' ',' ','S',' ',' ',' ',' ',' ',' ',' ',' '
 	},
-	0,
 	{ game::Room::WIN_ROOM_INDEX }
 };
 
@@ -38,7 +38,7 @@ void LoadRoom(int roomIndex)
 		return;
 	}
 	
-	pCurrentRoom = &(rooms[0]);
+	pCurrentRoom = &(rooms[roomIndex]);
 }
 
 void game::Game::Initialize()

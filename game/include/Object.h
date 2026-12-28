@@ -1,7 +1,6 @@
 #ifndef GAME_OBJECT_H
 #define GAME_OBJECT_H
 
-#include "Output.h"
 #include "Coord.h"
 
 namespace game
@@ -10,7 +9,15 @@ namespace game
 	class Object
 	{
 	public:
-		Object(Room*& pCurrentRoom, const Coord& position, char symbol, bool pushable);
+		enum class Type : uint8_t
+		{
+			None = 0,
+			Player,
+			Exit,
+			Rock
+		};
+
+		Object(Room*& pCurrentRoom, const Coord& position, Type type);
 		virtual ~Object() = default;
 		
 		virtual void Initialize();
@@ -19,17 +26,19 @@ namespace game
 		virtual void OnOverlap(Object* pOther);
 		
 		bool Move(int dx, int dy);
+		void Destroy();
 		
 		void SetPosition(const Coord& position);
 
-		bool Pushable() const;
+		Type GetType() const;
+		bool Destroyed() const;
 		Coord Position() const;
 		
 	protected:
 		Room*& m_pCurrentRoom;
 		Coord m_Position;
-		char m_Symbol;
-		bool m_Pushable;
+		Type m_Type;
+		bool m_Destroyed{ false };
 	};
 }
 
