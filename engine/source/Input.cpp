@@ -1,6 +1,6 @@
 #include "Input.h"
 
-#include <unordered_map>
+/*#include <unordered_map>
 #include <mutex>
 #include <stop_token>
 #include <thread>
@@ -161,4 +161,19 @@ game::KeyState game::Input::KeyState(game::key_t key)
 bool game::Input::Quit()
 {
 	return Get().Quit();
+}*/
+
+void game::Input::Initialize(const std::string&)
+{
+}
+void game::Input::Update()
+{
+}
+game::KeyState game::Input::KeyState(game::key_t)
+{
+	return KeyState::Up;
+}
+bool game::Input::Quit()
+{
+	return false;
 }
