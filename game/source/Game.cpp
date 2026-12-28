@@ -43,7 +43,7 @@ void LoadRoom(int roomIndex)
 
 void game::Game::Initialize()
 {
-	rooms.push_back(game::Room{ roomData });
+	rooms.emplace_back(roomData);
 	LoadRoom(0);
 }
 

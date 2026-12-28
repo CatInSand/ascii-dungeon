@@ -96,6 +96,8 @@ bool game::Room::MoveObject(Object* pObject, int dx, int dy)
 	if (IsWall(newPos))
 		return false;
 
+	std::vector<Object*> overlappingObjects{};
+
 	for (auto& pListObject : m_Objects)
 	{
 		if (pListObject->Position() == newPos)
@@ -107,7 +109,17 @@ bool game::Room::MoveObject(Object* pObject, int dx, int dy)
 					return false;
 				}
 			}
+			else
+			{
+				overlappingObjects.push_back(pListObject.get());
+			}
 		}
+	}
+
+	for (Object* pOverlappingObject : overlappingObjects)
+	{
+		pOverlappingObject->OnOverlap(pObject);
+		pObject->OnOverlap(pOverlappingObject);
 	}
 
 	pObject->SetPosition(newPos);
