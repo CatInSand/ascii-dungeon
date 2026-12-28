@@ -1,6 +1,8 @@
 #include "Input.h"
 
-/*#include <unordered_map>
+#include <unordered_map>
+
+#if defined __linux_
 #include <mutex>
 #include <stop_token>
 #include <thread>
@@ -36,7 +38,6 @@ namespace game
 		
 		std::stop_source m_StopSource;
 		std::stop_token m_StopToken{ m_StopSource.get_token() };
-
 	};
 }
 
@@ -135,13 +136,87 @@ game::KeyState game::InputHandler::KeyState(game::key_t key)
 
 	return m_KeyStatesBuffered[key];
 }
+#elif defined _WIN32
+namespace game
+{
+	class InputHandler
+	{
+	public:
+		InputHandler(key_t quitKey, const std::string& inputPath = "");
 
+		void Update();
+
+		game::KeyState KeyState(key_t key);
+
+		bool Quit();
+
+	private:
+		const key_t m_QuitKey;
+
+		std::unordered_map<key_t, game::KeyState> m_KeyStates{};
+		bool m_Quit{ false };
+	};
+}
+
+game::InputHandler::InputHandler(key_t quitKey, const std::string&)
+	: m_QuitKey{ quitKey }
+{
+}
+
+void game::InputHandler::Update()
+{
+	for (auto& [key, state] : m_KeyStates)
+	{
+		switch (state)
+		{
+		case KeyState::DownTF:
+			state = KeyState::Down;
+			break;
+		case KeyState::UpTF:
+			state = KeyState::Up;
+			break;
+		case KeyState::Down:
+			if (GetKeyState(key) >= 0)
+				state = KeyState::UpTF;
+			break;
+		case KeyState::Up:
+			if (GetKeyState(key) < 0)
+				state = KeyState::DownTF;
+			break;
+		default:
+			break;
+		}
+	}
+
+	if (InputHandler::KeyState(m_QuitKey) == KeyState::DownTF)
+	{
+		m_Quit = true;
+	}
+}
+
+game::KeyState game::InputHandler::KeyState(key_t key)
+{
+	if (!m_KeyStates.contains(key))
+		m_KeyStates[key] = KeyState::Up;
+
+	return m_KeyStates[key];
+}
+
+bool game::InputHandler::Quit()
+{
+	return m_Quit;
+}
+#endif
 
 namespace game
 {
 	InputHandler& Get(const std::string& inputPath = "")
 	{
+#if defined __linux_
 		static InputHandler singleton{ KEY_Q, inputPath };
+#elif defined _WIN32
+		static InputHandler singleton{ 'Q', inputPath };
+#endif
 		return singleton;
 	}
 }
@@ -161,19 +236,4 @@ game::KeyState game::Input::KeyState(game::key_t key)
 bool game::Input::Quit()
 {
 	return Get().Quit();
-}*/
-
-void game::Input::Initialize(const std::string&)
-{
-}
-void game::Input::Update()
-{
-}
-game::KeyState game::Input::KeyState(game::key_t)
-{
-	return KeyState::Up;
-}
-bool game::Input::Quit()
-{
-	return false;
 }

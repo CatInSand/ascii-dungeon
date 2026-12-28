@@ -1,12 +1,22 @@
 #ifndef GAME_INPUT_HANDLER_H
 #define GAME_INPUT_HANDLER_H
 
-//#include <linux/input.h>
+#if defined __linux_
+#include <linux/input.h>
+#elif defined _WIN32
+#include <windows.h>
+#endif
+
 #include <string>
 
 namespace game
 {
+#if defined __linux_
 	using key_t = unsigned short;
+#elif defined _WIN32
+	using key_t = int;
+#endif
+
 	enum class KeyState
 	{
 		None = 0,

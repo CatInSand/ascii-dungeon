@@ -18,10 +18,10 @@ namespace game
 
 		virtual void Update(float /*elapsedTime*/) override
 		{
-			bool up{ Input::KeyState(0) == KeyState::DownTF };
-			bool down{ Input::KeyState(0) == KeyState::DownTF };
-			bool left{ Input::KeyState(0) == KeyState::DownTF };
-			bool right{ Input::KeyState(0) == KeyState::DownTF };
+			bool up{ Input::KeyState('W') == KeyState::DownTF};
+			bool down{ Input::KeyState('S') == KeyState::DownTF };
+			bool left{ Input::KeyState('A') == KeyState::DownTF };
+			bool right{ Input::KeyState('D') == KeyState::DownTF };
 			
 			if(up)
 				Move(0, 1);

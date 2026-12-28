@@ -52,10 +52,10 @@ void game::Engine::Initialize()
 
 bool game::Engine::Input()
 {
-	if(Input::Quit())
-		return true;
-	
 	Input::Update();
+
+	if (Input::Quit())
+		return true;
 
 	return false;
 }
