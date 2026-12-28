@@ -19,7 +19,8 @@ namespace game
 	private:
 		struct termios m_OldTerm;
 		struct termios m_NewTerm;
-		int m_Flags;
+		int m_OldFlags;
+		int m_NewFlags;
 	};
 }
 
