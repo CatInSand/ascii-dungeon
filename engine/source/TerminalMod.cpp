@@ -1,6 +1,7 @@
 #include "TerminalMod.h"
 
-/*game::TerminalMod::TerminalMod()
+#if defined __linux__
+game::TerminalMod::TerminalMod()
 {
 	tcgetattr(STDIN_FILENO, &m_OldTerm);
 	m_NewTerm = m_OldTerm;
@@ -33,4 +34,5 @@ void game::TerminalMod::SetStatusFlag(int flag, bool active)
 		m_NewFlags &= ~flag;
 
 	fcntl(STDIN_FILENO, F_SETFL, m_NewFlags);
-}*/
+}
+#endif

@@ -1,7 +1,8 @@
 #ifndef GAME_TERMINAL_MOD_H
 #define GAME_TERMINAL_MOD_H
 
-/*#include <termios.h>
+#if defined __linux__
+#include <termios.h>
 #include <unistd.h>
 #include <fcntl.h>
 
@@ -22,6 +23,7 @@ namespace game
 		int m_OldFlags;
 		int m_NewFlags;
 	};
-}*/
+}
+#endif
 
 #endif

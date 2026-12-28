@@ -2,7 +2,7 @@
 
 #include <unordered_map>
 
-#if defined __linux_
+#if defined __linux__
 #include <mutex>
 #include <stop_token>
 #include <thread>
@@ -42,7 +42,7 @@ namespace game
 }
 
 
-game::InputHandler::InputHandler(game::key_t quitKey, const std::string& inputPath)
+game::InputHandler::InputHandler(key_t quitKey, const std::string& inputPath)
 	: m_QuitKey{ quitKey }
 	, m_InputPath{ inputPath }
 {
@@ -122,6 +122,10 @@ void game::InputHandler::HandleInput(unsigned short keyCode, int value)
 	{
 		keyState = KeyState::DownTF;
 	}
+	else
+	{
+		return;
+	}
 
 	std::unique_lock<std::mutex> lock{ m_Mutex };
 	m_KeyStates[keyCode] = keyState;
@@ -130,7 +134,7 @@ void game::InputHandler::HandleInput(unsigned short keyCode, int value)
 game::KeyState game::InputHandler::KeyState(game::key_t key)
 {
 	std::unique_lock<std::mutex> lock{ m_Mutex };
-	
+		
 	if(!m_KeyStatesBuffered.contains(key))
 		m_KeyStatesBuffered[key] = KeyState::Up;
 
@@ -158,7 +162,7 @@ namespace game
 	};
 }
 
-game::InputHandler::InputHandler(key_t quitKey, const std::string&)
+game::InputHandler::InputHandler(game::key_t quitKey, const std::string&)
 	: m_QuitKey{ quitKey }
 {
 }
@@ -194,7 +198,7 @@ void game::InputHandler::Update()
 	}
 }
 
-game::KeyState game::InputHandler::KeyState(key_t key)
+game::KeyState game::InputHandler::KeyState(game::key_t key)
 {
 	if (!m_KeyStates.contains(key))
 		m_KeyStates[key] = KeyState::Up;
@@ -212,7 +216,7 @@ namespace game
 {
 	InputHandler& Get(const std::string& inputPath = "")
 	{
-#if defined __linux_
+#if defined __linux__
 		static InputHandler singleton{ KEY_Q, inputPath };
 #elif defined _WIN32
 		static InputHandler singleton{ 'Q', inputPath };

@@ -1,7 +1,7 @@
 #ifndef GAME_INPUT_HANDLER_H
 #define GAME_INPUT_HANDLER_H
 
-#if defined __linux_
+#if defined __linux__
 #include <linux/input.h>
 #elif defined _WIN32
 #include <windows.h>
@@ -11,7 +11,7 @@
 
 namespace game
 {
-#if defined __linux_
+#if defined __linux__
 	using key_t = unsigned short;
 #elif defined _WIN32
 	using key_t = int;

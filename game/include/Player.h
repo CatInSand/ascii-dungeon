@@ -18,11 +18,17 @@ namespace game
 
 		virtual void Update(float /*elapsedTime*/) override
 		{
+#if defined __linux__
+			bool up{ Input::KeyState(KEY_W) == KeyState::DownTF};
+			bool down{ Input::KeyState(KEY_S) == KeyState::DownTF };
+			bool left{ Input::KeyState(KEY_A) == KeyState::DownTF };
+			bool right{ Input::KeyState(KEY_D) == KeyState::DownTF };
+#elif defined _WIN32
 			bool up{ Input::KeyState('W') == KeyState::DownTF};
 			bool down{ Input::KeyState('S') == KeyState::DownTF };
 			bool left{ Input::KeyState('A') == KeyState::DownTF };
 			bool right{ Input::KeyState('D') == KeyState::DownTF };
-			
+#endif
 			if(up)
 				Move(0, 1);
 			if(down)
