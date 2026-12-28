@@ -11,7 +11,7 @@ namespace game
 	class Exit final : public Object
 	{
 	public:
-		Exit(Room*& pCurrentRoom, const Coord& position, int index)
+		Exit(Room* pCurrentRoom, const Coord& position, int index)
 			: Object(pCurrentRoom, position, Type::Exit)
 			, m_Index{ index }
 		{}
@@ -19,7 +19,7 @@ namespace game
 
 		virtual void OnOverlap(Object* pOther) override
 		{
-			if (pOther->m_Type == Type::Player)
+			if (pOther->GetType() == Type::Player)
 			{
 				m_pCurrentRoom->TriggerExit(m_Index);
 			}
@@ -27,7 +27,7 @@ namespace game
 
 		int RoomIndex() const
 		{
-			return m_RoomIndex;
+			return m_Index;
 		}
 
 	private:

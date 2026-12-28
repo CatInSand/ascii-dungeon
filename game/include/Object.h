@@ -1,6 +1,8 @@
 #ifndef GAME_OBJECT_H
 #define GAME_OBJECT_H
 
+#include <cstdint>
+
 #include "Coord.h"
 
 namespace game
@@ -17,12 +19,11 @@ namespace game
 			Rock
 		};
 
-		Object(Room*& pCurrentRoom, const Coord& position, Type type);
+		Object(Room* pCurrentRoom, const Coord& position, Type type);
 		virtual ~Object() = default;
 		
 		virtual void Initialize();
 		virtual void Update(float elapsedTime);
-		virtual void Render();
 		virtual void OnOverlap(Object* pOther);
 		
 		bool Move(int dx, int dy);
@@ -35,7 +36,7 @@ namespace game
 		Coord Position() const;
 		
 	protected:
-		Room*& m_pCurrentRoom;
+		Room* m_pCurrentRoom;
 		Coord m_Position;
 		Type m_Type;
 		bool m_Destroyed{ false };

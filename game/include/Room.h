@@ -4,14 +4,11 @@
 #include <memory>
 #include <array>
 #include <vector>
-#include <algorithm>
 
 #include "Settings.h"
 
-#include "TileTypes.h"
-#include "Output.h"
+#include "Tile.h"
 #include "Coord.h"
-#include "Object.h"
 
 namespace game
 {
@@ -23,6 +20,7 @@ namespace game
 	};
 	
 	class Player;
+	class Object;
 	class Room final
 	{
 	public:

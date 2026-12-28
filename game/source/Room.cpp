@@ -1,9 +1,14 @@
 #include "Room.h"
 
+#include <algorithm>
+
+#include "Output.h"
+#include "Symbols.h"
+
+#include "Object.h"
 #include "Player.h"
 #include "Exit.h"
-
-#include "Symbols.h"
+#include "TileTypes.h"
 
 game::Room::Room(const RoomData& roomData)
 {
@@ -68,9 +73,9 @@ void game::Room::Update(float elapsedTime)
 }
 void game::Room::Render()
 {
-	for (int y{ 0 }; y < ROOM_HEIGHT; ++y)
+	for (int y{ 0 }; y < WINDOW_HEIGHT; ++y)
 	{
-		for (int x{ 0 }; x < ROOM_WIDTH; ++x)
+		for (int x{ 0 }; x < WINDOW_WIDTH; ++x)
 		{
 			Output::SetCell(x, y, TILE_SYMBOLS[m_Grid[Coord{ x, y }.index()]->GetProperty()]);
 		}
@@ -97,7 +102,7 @@ bool game::Room::MoveObject(Object* pObject, int dx, int dy)
 		{
 			if (pListObject->GetType() == Object::Type::Rock)
 			{
-				if (!MoveObject(pListObject, dx, dy))
+				if (!MoveObject(pListObject.get(), dx, dy))
 				{
 					return false;
 				}
@@ -150,5 +155,5 @@ int game::Room::NextRoomIndex() const
 // static functions
 bool game::Room::InBounds(const Coord& coord)
 {
-	return coord.x > 0 && coord.x < ROOM_WIDTH && coord.y >= 0 && coord.y < ROOM_HEIGHT;
+	return coord.x > 0 && coord.x < WINDOW_WIDTH && coord.y >= 0 && coord.y < WINDOW_HEIGHT;
 }

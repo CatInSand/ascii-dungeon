@@ -14,6 +14,9 @@ set(SOURCES
 	engine/source/Output.cpp
 
 	game/source/Game.cpp
+	game/source/Object.cpp
+	game/source/Room.cpp
+	game/source/Tile.cpp
 )
 set(HEADERS
 	PUBLIC ./engine/include

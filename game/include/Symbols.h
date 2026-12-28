@@ -8,14 +8,14 @@
 
 namespace game
 {
-	constexpr std::unordered_map<Tile::Property, char> TILE_SYMBOLS{
+	std::unordered_map<Tile::Property, char> TILE_SYMBOLS{
 		{ Tile::Property::Ground, '_' },
 		{ Tile::Property::Wall, 'W' },
 		{ Tile::Property::Void, ' ' },
 		{ Tile::Property::Spike, '^' },
 		{ Tile::Property::Pit, 'U' },
 	};
-	constexpr std::unordered_map<Object::Type, char> OBJECT_SYMBOLS{
+	std::unordered_map<Object::Type, char> OBJECT_SYMBOLS{
 		{ Object::Type::Player, 'P' },
 		{ Object::Type::Exit, 'E' },
 		{ Object::Type::Rock, 'R' },

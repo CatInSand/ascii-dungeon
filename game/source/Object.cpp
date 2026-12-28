@@ -1,7 +1,7 @@
 #include "Object.h"
 #include "Room.h"
 
-game::Object::Object(Room*& pCurrentRoom, const Coord& position, Type type)
+game::Object::Object(Room* pCurrentRoom, const Coord& position, Type type)
 	: m_pCurrentRoom{ pCurrentRoom }
 	, m_Position{ position }
 	, m_Type{ type }
@@ -14,7 +14,7 @@ void game::Object::Initialize()
 void game::Object::Update(float /*elapsedTime*/)
 {
 }
-void game::Object::OnOverlap(Object* pOther);
+void game::Object::OnOverlap(Object* /*pOther*/)
 {
 }
 

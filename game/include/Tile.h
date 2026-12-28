@@ -2,12 +2,10 @@
 #define GAME_BASE_TILE_H
 
 #include <cstdint>
-#include <unordered_map>
-
-#include "Object.h"
 
 namespace game
 {
+	class Object;
 	class Tile
 	{
 	public:
@@ -21,43 +19,13 @@ namespace game
 			Pit
 		};
 
-		Tile(Property property)
-			: m_Property{ property }
-		{}
+		Tile(Property property);
 		virtual ~Tile() = default;
 		
-		virtual void Update(float /*elapsedTime*/)
-		{}
-		virtual void OnEnter(Object* pObject)
-		{
-			switch (pObject->GetType())
-			{
-			case Object::Type::Player:
-				if (m_Property == Property::Spike || m_Property == Property::Void || m_Property == Property::Pit)
-				{
-					pObject->Destroy();
-				}
-				break;
-			case Object::Type::Rock:
-				if (m_Property == Property::Void)
-				{
-					pObject->Destroy();
-				}
-				else if (m_Property == Property::Pit)
-				{
-					pObject->Destroy();
-					m_Property = Property::Ground;
-				}
-				break;
-			default:
-				break;
-			}
-		}
+		virtual void Update(float elapsedTime);
+		virtual void OnEnter(Object* pObject);
 		
-		Property GetProperty() const
-		{
-			return m_Property;
-		}
+		Property GetProperty() const;
 		
 	protected:
 		Property m_Property;
