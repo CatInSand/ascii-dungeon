@@ -17,6 +17,7 @@ set(SOURCES
 	game/source/Object.cpp
 	game/source/Room.cpp
 	game/source/Tile.cpp
+	game/source/MapParser.cpp
 )
 set(HEADERS
 	PUBLIC ./engine/include

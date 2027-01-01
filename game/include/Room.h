@@ -9,16 +9,10 @@
 
 #include "Tile.h"
 #include "Coord.h"
+#include "RoomData.h"
 
 namespace game
 {
-	struct RoomData
-	{
-		int index;
-		std::array<char, WINDOW_WIDTH * WINDOW_HEIGHT> grid;
-		std::vector<int> roomIndices;
-	};
-	
 	class Player;
 	class Object;
 	class Room final

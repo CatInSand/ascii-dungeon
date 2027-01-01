@@ -5,27 +5,12 @@
 
 #include "Room.h"
 #include "Player.h"
+#include "MapParser.h"
 
 bool gameOver{ false };
 bool win{ false };
 
 std::vector<game::Room> rooms{};
-
-game::RoomData roomData{
-	0,
-	{ 
-	' ',' ',' ',' ',' ',' ',' ','E',' ',' ',' ',' ',' ',' ',' ',' ',
-	' ',' ',' ',' ',' ',' ',' ','_',' ',' ',' ',' ',' ',' ',' ',' ',
-	' ',' ',' ',' ',' ',' ',' ','_',' ',' ',' ',' ',' ',' ',' ',' ',
-	' ',' ',' ',' ',' ',' ',' ','_',' ',' ',' ',' ',' ',' ',' ',' ',
-	' ',' ',' ',' ',' ',' ',' ','^',' ',' ',' ',' ',' ',' ',' ',' ',
-	' ',' ',' ',' ',' ',' ',' ','_',' ',' ',' ',' ',' ',' ',' ',' ',
-	' ',' ',' ',' ',' ',' ',' ','_',' ',' ',' ',' ',' ',' ',' ',' ',
-	' ',' ',' ',' ',' ',' ',' ','_',' ',' ',' ',' ',' ',' ',' ',' ',
-	' ',' ',' ',' ',' ',' ',' ','S',' ',' ',' ',' ',' ',' ',' ',' '
-	},
-	{ game::Room::WIN_ROOM_INDEX }
-};
 
 game::Room* pCurrentRoom{ nullptr };
 
@@ -43,7 +28,13 @@ void LoadRoom(int roomIndex)
 
 void game::Game::Initialize()
 {
-	rooms.emplace_back(roomData);
+	std::vector<game::RoomData> roomDataList{ game::ParseMap("C:/Programming_Projects/ascii-dungeon/game/resources/MapData.txt") };
+
+	for (RoomData& roomData : roomDataList)
+	{
+		rooms.emplace_back(pCurrentRoom, roomData);
+	}
+
 	LoadRoom(0);
 }
 
