@@ -10,7 +10,8 @@
 #include "Exit.h"
 #include "TileTypes.h"
 
-game::Room::Room(const RoomData& roomData)
+game::Room::Room(Room*& pCurrentRoom, const RoomData& roomData)
+	: m_pCurrentRoom{ pCurrentRoom }
 {
 	LoadRoomData(roomData);
 }
@@ -34,17 +35,17 @@ std::unique_ptr<game::Tile> game::Room::TileFromChar(char tileCode, int index, s
 	{
 	case '_':
 		return std::make_unique<Tile>(Tile::Property::Ground);
-	case ' ':
+	case '.':
 		return std::make_unique<Tile>(Tile::Property::Void);
 	case '^':
 		return std::make_unique<SpikeTile>();
 	case 'W':
 		return std::make_unique<Tile>(Tile::Property::Wall);
 	case 'S':
-		m_pPlayer = std::make_unique<Player>(this, Coord{ index });
+		m_pPlayer = std::make_unique<Player>(m_pCurrentRoom, Coord{ index });
 		return std::make_unique<Tile>(Tile::Property::Ground);
 	case 'E':
-		m_Objects.push_back(std::make_unique<Exit>(this, Coord{ index }, roomIndices.back()));
+		m_Objects.push_back(std::make_unique<Exit>(m_pCurrentRoom, Coord{ index }, roomIndices.back()));
 		roomIndices.pop_back();
 		return std::make_unique<Tile>(Tile::Property::Ground);
 	default:
@@ -167,5 +168,5 @@ int game::Room::NextRoomIndex() const
 // static functions
 bool game::Room::InBounds(const Coord& coord)
 {
-	return coord.x > 0 && coord.x < WINDOW_WIDTH && coord.y >= 0 && coord.y < WINDOW_HEIGHT;
+	return coord.x >= 0 && coord.x < WINDOW_WIDTH && coord.y >= 0 && coord.y < WINDOW_HEIGHT;
 }

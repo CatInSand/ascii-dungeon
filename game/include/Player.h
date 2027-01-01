@@ -11,7 +11,7 @@ namespace game
 	class Player final : public Object
 	{
 	public:
-		Player(Room* pCurrentRoom, const Coord& position)
+		Player(Room*& pCurrentRoom, const Coord& position)
 			: Object(pCurrentRoom, position, Type::Player)
 		{}
 		virtual ~Player() = default;

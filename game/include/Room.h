@@ -18,7 +18,7 @@ namespace game
 	class Room final
 	{
 	public:
-		Room(const RoomData& roomData);
+		Room(Room*& pCurrentRoom, const RoomData& roomData);
 		
 		void LoadRoomData(const RoomData& roomData);
 		
@@ -48,6 +48,8 @@ namespace game
 		
 		bool m_ReachedEnd{ false };
 		int m_NextRoomIndex{};
+
+		Room*& m_pCurrentRoom;
 	};
 }
 

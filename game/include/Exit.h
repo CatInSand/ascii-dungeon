@@ -11,7 +11,7 @@ namespace game
 	class Exit final : public Object
 	{
 	public:
-		Exit(Room* pCurrentRoom, const Coord& position, int index)
+		Exit(Room*& pCurrentRoom, const Coord& position, int index)
 			: Object(pCurrentRoom, position, Type::Exit)
 			, m_Index{ index }
 		{}

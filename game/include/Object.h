@@ -19,7 +19,7 @@ namespace game
 			Rock
 		};
 
-		Object(Room* pCurrentRoom, const Coord& position, Type type);
+		Object(Room*& pCurrentRoom, const Coord& position, Type type);
 		virtual ~Object() = default;
 		
 		virtual void Initialize();
@@ -36,7 +36,7 @@ namespace game
 		Coord Position() const;
 		
 	protected:
-		Room* m_pCurrentRoom;
+		Room*& m_pCurrentRoom;
 		Coord m_Position;
 		Type m_Type;
 		bool m_Destroyed{ false };
