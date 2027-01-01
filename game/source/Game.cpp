@@ -28,7 +28,7 @@ void LoadRoom(int roomIndex)
 
 void game::Game::Initialize()
 {
-	std::vector<game::RoomData> roomDataList{ game::ParseMap("C:/Programming_Projects/ascii-dungeon/game/resources/MapData.txt") };
+	std::vector<game::RoomData> roomDataList{ game::ParseMap("game/resources/MapData.txt") };
 
 	for (RoomData& roomData : roomDataList)
 	{

@@ -36,3 +36,11 @@ if(MSVC)
 else()
 	target_compile_options(${PROJECT_NAME} PRIVATE -Wall -Wextra -Werror)
 endif()
+
+# Copy resources
+add_custom_target(copy_resources ALL
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+            ${CMAKE_SOURCE_DIR}/game/resources
+            ${CMAKE_BINARY_DIR}/game/resources
+    COMMENT "Copying resource folder to build directory"
+)
